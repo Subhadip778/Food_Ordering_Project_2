@@ -4,7 +4,12 @@ const ErrorHandler = require("../utils/errorHandler");
 const dotenv = require("dotenv");
 dotenv.config({ path: path.join(__dirname, "../config/config.env") });
 
-const stripe = require("stripe")(process.env.STRIPE_SECRET_KEY);
+const getStripe = () => {
+  if (!process.env.STRIPE_SECRET_KEY) {
+    throw new Error("STRIPE_SECRET_KEY is not configured");
+  }
+  return require("stripe")(process.env.STRIPE_SECRET_KEY);
+};
 
 exports.processPayment = catchAsyncErrors(async (req, res, next) => {
   const items = req.body.items || [];
@@ -12,6 +17,7 @@ exports.processPayment = catchAsyncErrors(async (req, res, next) => {
     return next(new ErrorHandler("Cart is empty", 400));
   }
 
+  const stripe = getStripe();
   const session = await stripe.checkout.sessions.create({
     customer_email: req.user.email,
     phone_number_collection: {

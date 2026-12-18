@@ -8,7 +8,13 @@ const dotenv = require("dotenv");
 
 //setting up config file
 dotenv.config({ path: path.join(__dirname, "../config/config.env") });
-const stripe = require("stripe")(process.env.STRIPE_SECRET_KEY);
+
+const getStripe = () => {
+  if (!process.env.STRIPE_SECRET_KEY) {
+    throw new Error("STRIPE_SECRET_KEY is not configured");
+  }
+  return require("stripe")(process.env.STRIPE_SECRET_KEY);
+};
 
 // Create a new order   =>  /api/v1/eats/orders/new
 exports.newOrder = catchAsyncErrors(async (req, res, next) => {
@@ -18,6 +24,7 @@ exports.newOrder = catchAsyncErrors(async (req, res, next) => {
     return next(new ErrorHandler("Stripe session_id is required", 400));
   }
 
+  const stripe = getStripe();
   const session = await stripe.checkout.sessions.retrieve(session_id, {
     expand: ["customer"],
   });
