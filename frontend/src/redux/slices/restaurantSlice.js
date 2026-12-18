@@ -41,8 +41,8 @@ const restaurantSlice = createSlice({
         })
         .addCase(getRestaurants.fulfilled,(state,action) =>{
             state.loading = false;
-            state.restaurants = action.payload.restaurants;
-            state.count = action.payload.count;
+            state.restaurants = Array.isArray(action.payload?.restaurants) ? action.payload.restaurants : [];
+            state.count = action.payload?.count ?? state.restaurants.length;
             state.pureVegRestaurantsCount = calculatePureVegCount(state.restaurants, state.showVegOnly);
         })
         .addCase(getRestaurants.rejected,(state,action) =>{
@@ -136,8 +136,8 @@ export default restaurantSlice.reducer;
 
 //helper 
 const calculatePureVegCount = (restaurants,showVegOnly) =>{
+    const list = Array.isArray(restaurants) ? restaurants : [];
+    if(!showVegOnly)return list.length;
 
-    if(!showVegOnly)return restaurants.length;
-
-    return restaurants.filter(restaurant => restaurant.isVeg).length;
+    return list.filter(restaurant => restaurant.isVeg).length;
 }
