@@ -1,0 +1,15 @@
+{
+  "name": "food-ordering-monorepo",
+  "private": true,
+  "version": "1.0.0",
+  "engines": {
+    "node": "18.x"
+  },
+  "dependencies": {
+    "serverless-http": "^3.0.0"
+  },
+  "scripts": {
+    "start": "node backend/server.js",
+    "dev": "cd backend && nodemon server.js"
+  }
+}
