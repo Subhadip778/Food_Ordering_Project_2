@@ -1,11 +1,16 @@
-const serverless = require("serverless-http");
 const app = require("../backend/app");
 const connectDatabase = require("../backend/config/database");
 require("../backend/config/cloudinary");
 
-const handler = serverless(app);
-
 module.exports = async (req, res) => {
-  await connectDatabase();
-  return handler(req, res);
+  try {
+    await connectDatabase();
+    return app(req, res);
+  } catch (error) {
+    console.error("Serverless handler error:", error);
+    return res.status(500).json({
+      success: false,
+      message: error.message || "Database connection failed",
+    });
+  }
 };
